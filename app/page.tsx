@@ -1,6 +1,7 @@
 import { Dialog, DialogContent, DialogDescription,  DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import GoogleAutocomplete from "./components/Autocomplete";
+import BuscaEndereco from "./components/Autocomplete";
 
 export default function Home() {
   return (
@@ -28,7 +29,7 @@ export default function Home() {
      </div>
 <div className="mt-2 text-lg">
   <h1 className="font-bold text-black">Localização</h1>
- <GoogleAutocomplete/>
+ <BuscaEndereco/>
 </div>
 
       </DialogDescription>

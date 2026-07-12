@@ -1,64 +1,85 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
-declare const google: any;
-
-type Coordenadas = {
-  lat: number;
-  lng: number;
+type Feature = {
+  geometry: { coordinates: [number, number] }; // [lon, lat]
+  properties: {
+    name?: string;
+    street?: string;
+    housenumber?: string;
+    city?: string;
+    state?: string;
+  };
 };
 
-export default function GoogleAutocomplete() {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [coords, setCoords] = useState<Coordenadas | null>(null);
+type Props = {
+  onSelecionar?: (coords: { lat: number; lng: number }) => void;
+};
 
- useEffect(() => {
-  let cancelado = false;
-  let inputMapa: any;
+function formatarEndereco(p: Feature["properties"]) {
+  return [p.name, p.street, p.housenumber, p.city, p.state]
+    .filter(Boolean)
+    .join(", ");
+}
 
-  async function iniciar() {
-    const { PlaceAutocompleteElement } = await google.maps.importLibrary("places");
-    if (cancelado) return;
+export default function BuscaEndereco({ onSelecionar }: Props) {
+  const [query, setQuery] = useState("");
+  const [resultados, setResultados] = useState<Feature[]>([]);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-    inputMapa = new PlaceAutocompleteElement();
-    inputMapa.includedRegionCodes = ["br"];
-    containerRef.current?.appendChild(inputMapa);
+  function buscar(texto: string) {
+    setQuery(texto);
 
-    inputMapa.addEventListener("gmp-select", async ({ placePrediction }: any) => {
-      const place = placePrediction.toPlace();
-      await place.fetchFields({ fields: ["location"] });
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
 
-      const lat = place.location.lat();
-      const lng = place.location.lng();
+    if (texto.length < 3) {
+      setResultados([]);
+      return;
+    }
 
-      console.log("lat:", lat, "lng:", lng);
-      setCoords({ lat, lng });
-    });
+    // debounce: só busca 400ms depois que o usuário para de digitar
+    timeoutRef.current = setTimeout(async () => {
+      const url =
+        `https://photon.komoot.io/api/?q=${encodeURIComponent(texto)}` +
+        `&limit=5&lat=-14.235&lon=-51.9253`; // bias suave pro Brasil
+
+      const res = await fetch(url);
+      const data = await res.json();
+      setResultados(data.features ?? []);
+    }, 400);
   }
 
-  iniciar();
+  function selecionar(f: Feature) {
+    const [lng, lat] = f.geometry.coordinates; // GeoJSON: lon vem primeiro
 
-  return () => {
-    cancelado = true;
-    inputMapa?.remove();
-  };
-}, []);
+    console.log("lat:", lat, "lng:", lng);
+    onSelecionar?.({ lat, lng });
 
-  const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+    setQuery(formatarEndereco(f.properties));
+    setResultados([]);
+  }
 
   return (
-    <div className="w-full">
-      {!coords ? (
-        <div ref={containerRef} className="w-full" />
-      ) : (
-        <iframe
-          className="w-full rounded-lg border border-gray-200"
-          height={300}
-          style={{ border: 0 }}
-          loading="lazy"
-          src={`https://www.google.com/maps/embed/v1/place?key=${apiKey}&q=${coords.lat},${coords.lng}`}
-        />
+    <div className="relative w-full">
+      <input
+        value={query}
+        onChange={(e) => buscar(e.target.value)}
+        placeholder="Digite o endereço"
+        className="w-full rounded-lg border border-gray-200 bg-[#121212] px-3 py-2 text-white"
+      />
+      {resultados.length > 0 && (
+        <ul className="absolute z-10 mt-1 w-full rounded-lg border border-gray-200 bg-[#121212]">
+          {resultados.map((f, i) => (
+            <li
+              key={i}
+              onClick={() => selecionar(f)}
+              className="cursor-pointer px-3 py-2 hover:bg-gray-800"
+            >
+              {formatarEndereco(f.properties)}
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   );
