@@ -1,5 +1,6 @@
 "use client";
 
+import { Input } from "@/components/ui/input";
 import { useRef, useState } from "react";
 
 type Feature = {
@@ -62,7 +63,7 @@ export default function BuscaEndereco({ onSelecionar }: Props) {
 
   return (
     <div className="relative w-full">
-      <input
+      <Input
         value={query}
         onChange={(e) => buscar(e.target.value)}
         placeholder="Digite o endereço"
