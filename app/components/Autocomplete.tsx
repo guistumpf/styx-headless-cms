@@ -67,15 +67,15 @@ export default function BuscaEndereco({ onSelecionar }: Props) {
         value={query}
         onChange={(e) => buscar(e.target.value)}
         placeholder="Digite o endereço"
-        className="w-full rounded-lg border border-gray-200 bg-[#121212] px-3 py-2 text-white"
+        className="w-full"
       />
       {resultados.length > 0 && (
-        <ul className="absolute z-10 mt-1 w-full rounded-lg border border-gray-200 bg-[#121212]">
+        <ul className="absolute z-10 mt-1 w-full rounded-lg border border-gray-200 bg-[#fafafa] text-black">
           {resultados.map((f, i) => (
             <li
               key={i}
               onClick={() => selecionar(f)}
-              className="cursor-pointer px-3 py-2 hover:bg-gray-800"
+              className="cursor-pointer px-3 py-2 hover:bg-white"
             >
               {formatarEndereco(f.properties)}
             </li>

@@ -1,0 +1,91 @@
+"use client"
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import BuscaEndereco from "./Autocomplete";
+import { useState } from "react";
+import AdicionarInfo from "../actions";
+
+export default function Add(){
+const [numeroloja, setnum] = useState<number | null>(null)
+const [lojan, setloja] = useState("")
+const [numerolocal, setnumero] = useState<number | null>(null)
+const [complemento, setcomp] = useState("")
+const [referencia, setref] = useState("")
+
+async function adicionar() {
+   if(numeroloja === null){
+       return
+    } 
+
+   if(numerolocal === null) {
+    return
+   }
+
+    await AdicionarInfo(numeroloja, numerolocal, lojan, referencia)
+    alert("tarefa adicionada!")
+}
+
+    return (
+        <>
+      <Dialog>
+        <DialogTrigger>Open</DialogTrigger>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle ><h1 className="font-semibold text-gray-800">Adicione uma nova loja</h1></DialogTitle>
+
+            <DialogDescription>
+              <div className="text-lg">
+                <h1 className="font-bold text-black">Informações Básicas</h1>
+              </div>
+              <div className="flex items-center mt-1 gap-2">
+                <div className=" flex flex-col">
+                  <span className="font-medium text-black">Nome da loja <span className="text-red-600">*</span></span>
+    <Input className="w-60 mt-0.5" placeholder="Ex: Loja Ingleses Florianópolis" value={lojan} onChange={(e) => setloja(e.target.value)} />
+                </div>
+
+                <div className="flex flex-col">
+                  <span className="font-medium text-black">N° da loja <span className="text-red-600">*</span></span>
+                  <Input className="w-25" type="number" onChange={(e) => setnum(e.target.valueAsNumber)} value={numeroloja ?? ""}/>
+                </div>
+              </div>
+              <div className="mt-3 text-lg">
+                <h1 className="font-bold text-black">Localização</h1>
+
+                <div className="">
+                  <span className="text-sm text-black">Endereço</span>
+                  <BuscaEndereco />
+                </div>
+
+                <div className="flex gap-5 mt-1">
+
+                  <div className="flex flex-col ">
+                    <span className="text-sm text-black font-medium">Número <span className="text-red-600">*</span></span>
+                    <Input type="number" className="w-25" placeholder="Ex: 123" value={numerolocal ?? ""} onChange={(e) => setnumero(e.target.valueAsNumber)}/>
+                  </div> 
+
+                  <div className="flex flex-col ">
+                    <span className="text-sm text-black font-medium">Complemento (Opcional)</span>
+                    <Input type="text" className="w-55" placeholder="Ex: AP 202 Bloco A" value={complemento} onChange={(e) => setcomp(e.target.value)}/>
+                  </div> 
+                </div>
+
+                <div className="mt-1">
+                  <span className="text-sm text-black font-medium">Ponto de referência (Opcional)</span>
+                  <Textarea placeholder={`Observações para facilitar o encontro da loja ${"  "}  Ex: Ao lado de uma fundação de idosos`} value={referencia} onChange={(e) => setref(e.target.value)}/>
+                </div>
+              </div>
+
+              <div className="mt-3">
+                <Button className="w-full" onClick={adicionar}>Adicionar Loja</Button>
+              </div>
+
+
+            </DialogDescription>
+          </DialogHeader>
+        </DialogContent>
+      </Dialog>
+    </>
+  )
+    }
