@@ -3,6 +3,7 @@
 import { Input } from "@/components/ui/input";
 import { useRef, useState } from "react";
 
+
 type Feature = {
   geometry: { coordinates: [number, number] }; // [lon, lat]
   properties: {
@@ -18,7 +19,7 @@ type Props = {
   onSelecionar?: (coords: { lat: number; lng: number }) => void;
 };
 
-function formatarEndereco(p: Feature["properties"]) {
+ function formatarEndereco(p: Feature["properties"]) {
   return [p.name, p.street, p.housenumber, p.city, p.state]
     .filter(Boolean)
     .join(", ");
@@ -51,14 +52,17 @@ export default function BuscaEndereco({ onSelecionar }: Props) {
     }, 400);
   }
 
-  function selecionar(f: Feature) {
+  
+  async function selecionar(f: Feature) {
     const [lng, lat] = f.geometry.coordinates; // GeoJSON: lon vem primeiro
 
     console.log("lat:", lat, "lng:", lng);
-    onSelecionar?.({ lat, lng });
 
     setQuery(formatarEndereco(f.properties));
     setResultados([]);
+
+    onSelecionar?.({ lat, lng });
+
   }
 
   return (
@@ -73,9 +77,9 @@ export default function BuscaEndereco({ onSelecionar }: Props) {
         <ul className="absolute z-10 mt-1 w-full rounded-lg border border-gray-200 bg-[#fafafa] text-black">
           {resultados.map((f, i) => (
             <li
-              key={i}
-              onClick={() => selecionar(f)}
-              className="cursor-pointer px-3 py-2 hover:bg-white"
+            key={i}
+            onClick={() => selecionar(f)}
+            className="cursor-pointer px-3 py-2 hover:bg-white"
             >
               {formatarEndereco(f.properties)}
             </li>
@@ -85,3 +89,4 @@ export default function BuscaEndereco({ onSelecionar }: Props) {
     </div>
   );
 }
+

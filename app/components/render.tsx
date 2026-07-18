@@ -1,0 +1,63 @@
+import { sql } from "drizzle-orm";
+import { db } from "../db";
+import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import Add from "./Adicionar";
+import MapaLoja from "./Mapa";
+
+export default async function Render() {
+
+  const view = await db.execute(sql`SELECT * FROM "lojas"`)
+  const realrender = view as unknown as Array<{
+    id: number
+    numeroLoja: number
+    nome: string
+    latitude: string
+    longitude: string
+    numeroEndereco: number
+    referencia: string
+    complemento: string
+  }>
+
+
+  return (
+    <>
+      <Add />
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-5 max-w-3xl mx-auto px-4 w-full">
+
+        {realrender.map(({ id, numeroLoja, nome, latitude, longitude, numeroEndereco, referencia, complemento }) => (
+          <Card key={id}>
+            <CardHeader>
+              <CardTitle>{nome}</CardTitle>
+              <CardDescription></CardDescription>
+              <CardAction>N° {numeroLoja}</CardAction>
+            </CardHeader>
+            <CardContent>
+              <div>
+                <h1 className="text-xl font-bold mb-1">Endereço</h1>
+                <MapaLoja lat={latitude} lng={longitude} />
+              </div>
+{numeroEndereco === null ? null : <div className="mt-1 flex gap-9">
+                <div>
+                  <h1 className="font-semibold">Número</h1>
+                  <p>{numeroEndereco}</p>
+                </div>
+                {complemento === "" ? null  :   <div className="items-start">
+                  <h1 className="font-semibold">Complemento</h1>
+                  <p>{complemento}</p>
+                </div>}
+              
+              </div> }
+            
+            </CardContent>
+            <CardFooter>
+              <p>{referencia}</p>
+            </CardFooter>
+          </Card>
+
+        ))}
+      </div>
+
+    </>
+  )
+
+}

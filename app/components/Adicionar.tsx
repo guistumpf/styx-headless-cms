@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import BuscaEndereco from "./Autocomplete";
 import { useState } from "react";
 import AdicionarInfo from "../actions";
+import MapaLoja from "./Mapa";
 
 export default function Add(){
 const [numeroloja, setnum] = useState<number | null>(null)
@@ -13,17 +14,26 @@ const [lojan, setloja] = useState("")
 const [numerolocal, setnumero] = useState<number | null>(null)
 const [complemento, setcomp] = useState("")
 const [referencia, setref] = useState("")
+const [lat, setLat] = useState<number | null>(null);
+const [lng, setLng] = useState<number | null>(null);
 
 async function adicionar() {
    if(numeroloja === null){
        return
     } 
 
-   if(numerolocal === null) {
-    return
-   }
 
-    await AdicionarInfo(numeroloja, numerolocal, lojan, referencia)
+   if (lat === null || lng === null) {
+    alert("Selecione uma localização antes de salvar.");
+    return;
+  }
+
+if(complemento && numerolocal == null){
+  alert("precisa de um numero do local pra ter um complemento")
+  return
+}
+
+    await AdicionarInfo(numeroloja, numerolocal, lojan, referencia, lat.toString(), lng.toString(), complemento)
     alert("tarefa adicionada!")
 }
 
@@ -55,7 +65,23 @@ async function adicionar() {
 
                 <div className="">
                   <span className="text-sm text-black">Endereço</span>
-                  <BuscaEndereco />
+                 <BuscaEndereco onSelecionar={({ lat, lng }) => {
+  setLat(lat);
+  setLng(lng);
+}} />
+{lat !== null && lng !== null && (
+  <div className="mt-2">
+    <MapaLoja
+  lat={lat}
+  lng={lng}
+  draggable
+  onDragEnd={(coords) => {
+    setLat(coords.lat);
+    setLng(coords.lng);
+  }}
+/>
+  </div>
+)}
                 </div>
 
                 <div className="flex gap-5 mt-1">
