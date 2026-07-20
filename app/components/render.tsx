@@ -25,6 +25,7 @@ export default async function Render() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-5 max-w-3xl mx-auto px-4 w-full">
 
         {realrender.map(({ id, numeroLoja, nome, latitude, longitude, numeroEndereco, referencia, complemento }) => (
+<>
           <Card key={id}>
             <CardHeader>
               <CardTitle>{nome}</CardTitle>
@@ -35,25 +36,34 @@ export default async function Render() {
               <div>
                 <h1 className="text-xl font-bold mb-1">Endereço</h1>
                 <MapaLoja lat={latitude} lng={longitude} />
+                
               </div>
-{numeroEndereco === null ? null : <div className="mt-1 flex gap-9">
-                <div>
-                  <h1 className="font-semibold">Número</h1>
-                  <p>{numeroEndereco}</p>
+{numeroEndereco === null ? null : <><div className="mt-1 flex gap-9">
+                  <div>
+                    <h1 className="font-semibold">Número</h1>
+                    <p>{numeroEndereco}</p>
+                  </div>
+                  {complemento === "" ? null : <div className="items-start">
+                    <h1 className="font-semibold">Complemento</h1>
+                    <p>{complemento}</p>
+                  </div>}
+
+
+
                 </div>
-                {complemento === "" ? null  :   <div className="items-start">
-                  <h1 className="font-semibold">Complemento</h1>
-                  <p>{complemento}</p>
-                </div>}
-              
-              </div> }
+                <div className="mt-2">
+                {referencia === "" ? null :  <div>
+                  <h1 className="font-semibold">Ponto de refêrencia</h1>
+                  <p className="font-sm">{referencia}</p>
+                  </div>}    
+              </div></>
+              }
             
+
             </CardContent>
-            <CardFooter>
-              <p>{referencia}</p>
-            </CardFooter>
           </Card>
 
+              </>
         ))}
       </div>
 

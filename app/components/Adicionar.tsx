@@ -50,7 +50,7 @@ if(complemento && numerolocal == null){
                 <h1 className="font-bold text-black">Informações Básicas</h1>
               </div>
               <div className="flex items-center mt-1 gap-2">
-                <div className=" flex flex-col">
+                <div className=" flex flex-col items-start">
                   <span className="font-medium text-black">Nome da loja <span className="text-red-600">*</span></span>
     <Input className="w-60 mt-0.5" placeholder="Ex: Loja Ingleses Florianópolis" value={lojan} onChange={(e) => setloja(e.target.value)} />
                 </div>
@@ -80,6 +80,7 @@ if(complemento && numerolocal == null){
     setLng(coords.lng);
   }}
 />
+<p className="text-xs text-black">*Mova o pin para maior precisão*</p>
   </div>
 )}
                 </div>
