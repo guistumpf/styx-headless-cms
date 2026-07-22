@@ -18,9 +18,16 @@ type Props = {
   lng: number | string;
   draggable?: boolean;
   onDragEnd?: (coords: { lat: number; lng: number }) => void;
+  className?: string;
 };
 
-export default function MapaLoja({ lat, lng, draggable = false, onDragEnd }: Props) {
+export default function MapaLoja({
+  lat,
+  lng,
+  draggable = false,
+  onDragEnd,
+  className = "w-full h-64 rounded-lg",
+}: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const markerRef = useRef<L.Marker | null>(null);
@@ -32,7 +39,7 @@ export default function MapaLoja({ lat, lng, draggable = false, onDragEnd }: Pro
     const latNum = typeof lat === "string" ? parseFloat(lat) : lat;
     const lngNum = typeof lng === "string" ? parseFloat(lng) : lng;
 
-    const map = L.map(containerRef.current, { zoomControl: false }, ).setView([latNum, lngNum], 16);
+    const map = L.map(containerRef.current, { zoomControl: false }).setView([latNum, lngNum], 16);
     mapRef.current = map;
 
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -43,6 +50,11 @@ export default function MapaLoja({ lat, lng, draggable = false, onDragEnd }: Pro
     const marker = L.marker([latNum, lngNum], { draggable }).addTo(map);
     markerRef.current = marker;
 
+    const resizeObserver = new ResizeObserver(() => {
+      map.invalidateSize();
+    });
+    resizeObserver.observe(containerRef.current);
+
     if (draggable) {
       marker.on("dragend", () => {
         const pos = marker.getLatLng();
@@ -50,14 +62,16 @@ export default function MapaLoja({ lat, lng, draggable = false, onDragEnd }: Pro
       });
     } else {
       const popupHtml = `
- <div style="display:flex; flex-direction:column; gap:4px;">
-        <a href="https://www.openstreetmap.org/?mlat=${latNum}&mlon=${lngNum}#map=18/${latNum}/${lngNum}" target="_blank" rel="noopener noreferrer">Abrir no OpenStreetMap</a>
-        <a href="https://www.google.com/maps/search/?api=1&query=${latNum},${lngNum}" target="_blank" rel="noopener noreferrer">Abrir no Google Maps</a>
-      </div>      `;
+        <div style="display:flex; flex-direction:column; gap:4px;">
+          <a href="https://www.openstreetmap.org/?mlat=${latNum}&mlon=${lngNum}#map=18/${latNum}/${lngNum}" target="_blank" rel="noopener noreferrer">Abrir no OpenStreetMap</a>
+          <a href="https://www.google.com/maps/search/?api=1&query=${latNum},${lngNum}" target="_blank" rel="noopener noreferrer">Abrir no Google Maps</a>
+        </div>
+      `;
       marker.bindPopup(popupHtml);
     }
 
     return () => {
+      resizeObserver.disconnect();
       map.remove();
       mapRef.current = null;
       markerRef.current = null;
@@ -81,5 +95,5 @@ export default function MapaLoja({ lat, lng, draggable = false, onDragEnd }: Pro
     mapRef.current.setView([latNum, lngNum]);
   }, [lat, lng]);
 
-  return <div ref={containerRef} className="relative isolate w-full h-64 rounded-lg" />;
+  return <div ref={containerRef} className={`relative isolate ${className}`} />;
 }
