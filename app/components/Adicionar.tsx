@@ -4,7 +4,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import BuscaEndereco from "./Autocomplete";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import AdicionarInfo from "../actions";
 import MapaLoja from "./Mapa";
 
@@ -17,50 +17,66 @@ export default function Add() {
   const [lat, setLat] = useState<number | null>(null);
   const [lng, setLng] = useState<number | null>(null);
 
+  const [Open, SetOpen] = useState(false)
+
   if (Number.isNaN(numerolocal)) {
     setnumero(null)
   }
+  
+  useEffect(() => {
+    if (!Open) {
+      setLat(null)
+      setLng(null)
+    }
+  }, [Open])
+
+  function getValidationErrors() {
+    if (numeroloja === null) return "Loja precisa de um número!";
+    if (numeroloja <= 0) return "Número da loja não pode ser negativo ou igual a zero!";
+    if (lat === null || lng === null) return "Selecione uma localização antes de salvar.";
+    if (lojan.length < 3) return "Loja precisa de no mínimo 3 caracteres!";
+    if (complemento.length > 25) return "Complemento não pode ter mais de 25 caracteres!";
+    if (referencia.length > 150) return "Ponto de refêrencia não pode ter mais de 150 caracteres!";
+    if (complemento && numerolocal == null) return "Complemento não pode existir sem um número!";
+
+    return null
+  }
+
+  function ResetStates() {
+    SetOpen(false)
+    setnum(null)
+    setloja("")
+    setnumero(null)
+    setcomp("")
+    setref("")
+    setLat(null)
+    setLng(null)
+  }
 
   async function adicionar() {
-    if (numeroloja === null) {
-      alert("Loja precisa de um número!")
-      return
-    } else if (numeroloja <= 0) {
-      alert("Número da loja não pode ser negativo ou igual a zero!")
-    }
-
-    if (lojan.length < 3) {
-      alert("Loja precisa de no mínimo 3 caracteres!")
-      return
-    }
-
-    if (complemento.length > 20) {
-      alert("Complemento não pode ter mais de 20 caracteres!")
-      return
-    }
-
-    if (referencia.length > 150) {
-      alert("Ponto de refêrencia não pode ter mais de 150 caracteres!")
-      return
-    }
-
-    if (lat === null || lng === null) {
-      alert("Selecione uma localização antes de salvar.");
+    const errorMessage = getValidationErrors();
+    
+    if (errorMessage) {
+      alert(errorMessage);
       return;
     }
 
-    if (complemento && numerolocal == null) {
-      alert("Complemento não pode existir sem um número!")
-      return
-    }
-
-    await AdicionarInfo(numeroloja, numerolocal, lojan, referencia, lat.toString(), lng.toString(), complemento)
+    await AdicionarInfo(
+      numeroloja,
+      numerolocal,
+      lojan,
+      referencia,
+      lat!.toString(),
+      lng!.toString(),
+      complemento
+    )
     alert("tarefa adicionada!")
+    ResetStates()
   }
 
   return (
     <>
-      <Dialog>
+      <Dialog open={Open} onOpenChange={SetOpen} >
         <DialogTrigger>Open</DialogTrigger>
         <DialogContent>
           <DialogHeader>
@@ -78,7 +94,7 @@ export default function Add() {
 
                 <div className="flex flex-col">
                   <span className="font-medium text-black">N° da loja <span className="text-red-600">*</span></span>
-                  <Input className="w-25" type="number" onChange={(e) => setnum(e.target.valueAsNumber)} value={numeroloja ?? ""} />
+                  <Input className="w-25" type="number" onChange={(e) => setnum(e.target.valueAsNumber)} value={numeroloja ?? ""} placeholder="Ex: 1" />
                 </div>
               </div>
               <div className="mt-3 text-lg">
@@ -115,8 +131,8 @@ export default function Add() {
 
                   <div className="flex flex-col ">
                     <span className="text-sm text-black font-medium">Complemento (Opcional)</span>
-                    <Input type="text" className="w-55" placeholder="Ex: AP 202 Bloco A" value={complemento} onChange={(e) => setcomp(e.target.value)} maxLength={20} />
-                    <span className="text-xs text-gray-500">{20 - complemento.length} caracteres restantes</span>
+                    <Input type="text" className="w-55" placeholder="Ex: AP 202 Bloco A" value={complemento} onChange={(e) => setcomp(e.target.value)} maxLength={25} />
+                    <span className="text-xs text-gray-500">{25 - complemento.length} caracteres restantes</span>
                   </div>
                 </div>
 
