@@ -23,6 +23,7 @@ export default function Add() {
 
   async function adicionar() {
     if (numeroloja === null) {
+      alert("Loja precisa de um número!")
       return
     } else if (numeroloja <= 0) {
       alert("Número da loja não pode ser negativo ou igual a zero!")

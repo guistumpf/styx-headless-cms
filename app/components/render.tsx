@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Ellipsis, EllipsisVertical, Maximize } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuGroup, DropdownMenuLabel, DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
+import DialogFullScreen from "./Dialog";
 
 export default async function Render() {
 
@@ -33,73 +34,23 @@ export default async function Render() {
 
           <Card key={id}>
             <CardHeader>
-              <CardTitle className="font-semibold text-lg">{nome} 
+              <CardTitle className="font-semibold text-lg">{nome}
                 <p className="font-medium text-sm">N° {numeroLoja}</p>
               </CardTitle>
               <CardDescription>
-                <Dialog>
-                  <DialogTrigger render={<Button variant="outline" size="icon" />}>
-                    <Maximize />
-                  </DialogTrigger>
-                  <DialogContent>
-                    <DialogHeader>
-                      <DialogTitle className="font-bold text-lg">Informações da loja</DialogTitle>
-                      <DialogDescription>
-                        <div className="text-black text-base">
-                          <div >
-                            N° {numeroLoja}
-                          </div>
-                          <div className="mt-1">
-                            <h1 className="">Nome: {nome}</h1>
-                          </div>
-                        </div>
-
-                        <div className="mt-3 w-auto">
-                          <h1 className="text-black text-lg font-bold">Endereço</h1>
-                          <MapaLoja lat={latitude} lng={longitude} className="w-full h-64 rounded-sm" />
-                        </div>
-
-                        {numeroEndereco === null ? null : <><div className="mt-1 flex gap-9 text-black">
-                          <div>
-                            <h1 className="font-semibold">Número</h1>
-                            <p>{numeroEndereco}</p>
-                          </div>
-                          {complemento === "" ? null
-                            : <div className="items-start">
-                              <h1 className="font-semibold ">Complemento</h1>
-                              <p>{complemento}</p>
-                            </div>}
-                        </div>
-                          <div className="mt-2 text-black">
-                            {referencia === "" ? null : <div>
-                              <h1 className="font-semibold">Ponto de refêrencia</h1>
-                              <p className="font-sm">{referencia}</p>
-                            </div>}
-                          </div></>
-                        }
-
-                      </DialogDescription>
-                    </DialogHeader>
-                   
-                  </DialogContent>
-                </Dialog></CardDescription>
-              <CardAction><DropdownMenu>
-  <DropdownMenuTrigger render={<Button variant="outline" />}>
-<EllipsisVertical /> 
- </DropdownMenuTrigger>
-  <DropdownMenuContent>
-    <DropdownMenuGroup>
-      <DropdownMenuLabel>My Account</DropdownMenuLabel>
-      <DropdownMenuItem>Profile</DropdownMenuItem>
-      <DropdownMenuItem>Billing</DropdownMenuItem>
-    </DropdownMenuGroup>
-    <DropdownMenuSeparator />
-    <DropdownMenuGroup>
-      <DropdownMenuItem>Team</DropdownMenuItem>
-      <DropdownMenuItem>Subscription</DropdownMenuItem>
-    </DropdownMenuGroup>
-  </DropdownMenuContent>
-</DropdownMenu></CardAction>
+              </CardDescription>
+              <CardAction>
+                <DialogFullScreen
+                  latitude={latitude}
+                  longitude={longitude}
+                  nome={nome}
+                  id={id}
+                  numeroEndereco={numeroEndereco}
+                  numeroLoja={numeroLoja}
+                  complemento={complemento}
+                  referencia={referencia}
+                />
+              </CardAction>
             </CardHeader>
             <CardContent>
               <div>
