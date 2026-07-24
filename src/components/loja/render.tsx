@@ -1,14 +1,9 @@
 import { sql } from "drizzle-orm";
-import { db } from "../db";
-import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { db } from "@/db";
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import Add from "./Adicionar";
 import MapaLoja from "./Mapa";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
-import { Ellipsis, EllipsisVertical, Maximize } from "lucide-react";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuGroup, DropdownMenuLabel, DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
-import DialogFullScreen from "./Dialog";
+import DialogFullScreen from "./AcoesElipsis";
 
 export default async function Render() {
 
@@ -44,7 +39,6 @@ export default async function Render() {
                   latitude={latitude}
                   longitude={longitude}
                   nome={nome}
-                  id={id}
                   numeroEndereco={numeroEndereco}
                   numeroLoja={numeroLoja}
                   complemento={complemento}
@@ -65,7 +59,7 @@ export default async function Render() {
                 </div>
                 {complemento === "" ? null : <div className="items-start">
                   <h1 className="font-semibold">Complemento</h1>
-                  <p>{complemento}</p>
+                  <p className="truncate">{complemento}</p>
                 </div>}
 
 
@@ -74,7 +68,7 @@ export default async function Render() {
                 <div className="mt-2">
                   {referencia === "" ? null : <div>
                     <h1 className="font-semibold">Ponto de refêrencia</h1>
-                    <p className="font-sm">{referencia}</p>
+                    <p className="font-sm truncate">{referencia}</p>
                   </div>}
                 </div></>
               }

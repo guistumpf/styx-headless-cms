@@ -17,13 +17,11 @@ import {
     DropdownMenuGroup,
     DropdownMenuItem,
     DropdownMenuSeparator,
-    DropdownMenuLabel,
 } from "@/components/ui/dropdown-menu";
 import MapaLoja from "./Mapa";
 
 
 type Props = {
-    id: number
     numeroLoja: number
     nome: string
     latitude: string
@@ -34,7 +32,7 @@ type Props = {
 };
 
 
-export default function DialogFullScreen({ id, numeroLoja, nome, latitude, longitude, numeroEndereco, referencia, complemento }: Props) {
+export default function DialogFullScreen({ numeroLoja, nome, latitude, longitude, numeroEndereco, referencia, complemento }: Props) {
     return (
         <Dialog>
             <DropdownMenu>
@@ -42,7 +40,6 @@ export default function DialogFullScreen({ id, numeroLoja, nome, latitude, longi
                     <EllipsisVertical />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent>
-                    {/* Base UI composition using the render prop */}
                     <DialogTrigger nativeButton={false} render={<DropdownMenuItem />}>
                         <Maximize2 /> FullScreen
                     </DialogTrigger>
@@ -67,9 +64,9 @@ export default function DialogFullScreen({ id, numeroLoja, nome, latitude, longi
                             </div>
                         </div>
 
-                        <div className="mt-3 w-auto">
+                        <div className="mt-3 =">
                             <h1 className="text-black text-lg font-bold">Endereço</h1>
-                            <MapaLoja lat={latitude} lng={longitude} className="h-64 w-full" />
+                            <MapaLoja lat={latitude} lng={longitude} className="h-64 w-auto" />
                         </div>
 
                         {numeroEndereco === null ? null : <><div className="mt-1 flex gap-9 text-black">
@@ -83,10 +80,10 @@ export default function DialogFullScreen({ id, numeroLoja, nome, latitude, longi
                                     <p>{complemento}</p>
                                 </div>}
                         </div>
-                            <div className="mt-2 text-black">
+                            <div className="mt-2 text-black w-full overflow-hidden">
                                 {referencia === "" ? null : <div>
                                     <h1 className="font-semibold">Ponto de refêrencia</h1>
-                                    <p className="font-sm">{referencia}</p>
+                                    <p className="font-sm line-clamp-5 break-all">{referencia}</p>
                                 </div>}
                             </div></>
                         }

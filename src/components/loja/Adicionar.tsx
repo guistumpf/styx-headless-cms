@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import BuscaEndereco from "./Autocomplete";
 import { useEffect, useState } from "react";
-import AdicionarInfo from "../actions";
+import AdicionarInfo from "@/app/actions";
 import MapaLoja from "./Mapa";
 
 export default function Add() {
