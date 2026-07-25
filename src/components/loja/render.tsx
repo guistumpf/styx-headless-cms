@@ -1,12 +1,13 @@
 import { sql } from "drizzle-orm";
 import { db } from "@/db";
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { ExternalLink, MapPin } from "lucide-react";
 import Add from "./Adicionar";
 import MapaLoja from "./Mapa";
-import DialogFullScreen from "./AcoesElipsis";
+import DialogFullScreen from "./Fullscreen";
+import { Card, CardContent } from "../ui/card";
+import ActionsDrop from "./ActionsElipsis";
 
 export default async function Render() {
-
   const view = await db.execute(sql`SELECT * FROM "lojas"`)
   const realrender = view as unknown as Array<{
     id: number
@@ -19,68 +20,89 @@ export default async function Render() {
     complemento: string
   }>
 
-
   return (
     <>
       <Add />
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-5 max-w-3xl mx-auto px-4 w-full">
 
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-3 mt-5 max-w-4xl mx-auto px-4 w-full">
         {realrender.map(({ id, numeroLoja, nome, latitude, longitude, numeroEndereco, referencia, complemento }) => (
-
-          <Card key={id}>
-            <CardHeader>
-              <CardTitle className="font-semibold text-lg">{nome}
-                <p className="font-medium text-sm">N° {numeroLoja}</p>
-              </CardTitle>
-              <CardDescription>
-              </CardDescription>
-              <CardAction>
-                <DialogFullScreen
-                  latitude={latitude}
-                  longitude={longitude}
-                  nome={nome}
-                  numeroEndereco={numeroEndereco}
-                  numeroLoja={numeroLoja}
-                  complemento={complemento}
-                  referencia={referencia}
-                />
-              </CardAction>
-            </CardHeader>
-            <CardContent>
-              <div>
-                <h1 className="text-base font-bold mb-1">Endereço</h1>
-                <MapaLoja lat={latitude} lng={longitude} />
-
-              </div>
-              {numeroEndereco === null ? null : <><div className="mt-1 flex gap-9">
-                <div>
-                  <h1 className="font-semibold">Número</h1>
-                  <p>{numeroEndereco}</p>
+          <Card key={id} className="overflow-hidden hover:shadow-md transition-shadow">
+            <CardContent className="flex gap-4 p-4">
+              <div className="shrink-0 w-36 flex flex-col gap-1.5">
+                <div className="h-36 w-36 rounded-md overflow-hidden border">
+                  <MapaLoja lat={latitude} lng={longitude} className="w-full h-full pointer-events-none" />
                 </div>
-                {complemento === "" ? null : <div className="items-start">
-                  <h1 className="font-semibold">Complemento</h1>
-                  <p className="truncate">{complemento}</p>
-                </div>}
+                <a
+                  href={`https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-center gap-1 text-xs text-muted-foreground hover:text-foreground hover:underline"
+                >
+                  Abrir no Google Maps
+                  <ExternalLink className="h-3 w-3" />
+                </a>
+              </div>
 
+              <div className="flex-1 min-w-0 flex flex-col">
+                <div className="flex items-start justify-between gap-2">
+                  
+                  {/* Container do título com o ID logo acima ("Eyebrow" style) */}
+                  <div className="flex flex-col flex-1 min-w-0 pt-1">
+                    <span className="text-[12px] font-bold text-muted-foreground uppercase tracking-wider">
+                      ID {numeroLoja}
+                    </span>
+                    <h3 className="font-semibold leading-tight truncate mt-0.5 text-base">{nome}</h3>
+                  </div>
 
+                  {/* Botões mantendo o shrink-0 para não serem comprimidos */}
+                  <div className="flex gap-2 shrink-0">
+                    <DialogFullScreen
+                      latitude={latitude}
+                      longitude={longitude}
+                      nome={nome}
+                      numeroEndereco={numeroEndereco}
+                      numeroLoja={numeroLoja}
+                      complemento={complemento}
+                      referencia={referencia}
+                    />
+
+                    <ActionsDrop />
+                  </div>
+                </div>
+
+                {/* Container de informações de endereço com layout mais harmonioso */}
+                <div className="mt-2 flex flex-col gap-1.5 text-sm">
+                  {numeroEndereco !== null && (
+                    <p className="truncate">
+                      <span className="text-muted-foreground">Número: </span>
+                      <span className="text-foreground">{numeroEndereco}</span>
+                      {complemento !== "" && (
+                        <>
+                          <br />
+                          <span className="text-muted-foreground font-medium">Complemento: </span>
+                          <span className="text-foreground">{complemento}</span>
+                        </>
+                      )}
+                    </p>
+                  )}
+
+                  {numeroEndereco === null && referencia === "" && (
+                    <p className="text-muted-foreground italic">Sem informações adicionais</p>
+                  )}
+
+                  {referencia !== "" && (
+                    <div>
+                      <p className="text-muted-foreground text-xs font-semibold">Ponto de referência</p>
+                      <p className="text-foreground break-all line-clamp-3">{referencia}</p>
+                    </div>
+                  )}
+                </div>
 
               </div>
-                <div className="mt-2">
-                  {referencia === "" ? null : <div>
-                    <h1 className="font-semibold">Ponto de refêrencia</h1>
-                    <p className="font-sm truncate">{referencia}</p>
-                  </div>}
-                </div></>
-              }
-
-
             </CardContent>
           </Card>
-
-
         ))}
-      </div>
+      </div >
     </>
   )
-
 }

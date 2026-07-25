@@ -26,7 +26,7 @@ export default function MapaLoja({
   lng,
   draggable = false,
   onDragEnd,
-  className = "w-full h-64 rounded-lg",
+  className = "w-full h-64 rounded-sm",
 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -43,7 +43,7 @@ export default function MapaLoja({
     mapRef.current = map;
 
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+      attribution: '',
       maxZoom: 19,
     }).addTo(map);
 
@@ -67,7 +67,10 @@ export default function MapaLoja({
           <a href="https://www.google.com/maps/search/?api=1&query=${latNum},${lngNum}" target="_blank" rel="noopener noreferrer">Abrir no Google Maps</a>
         </div>
       `;
-      marker.bindPopup(popupHtml);
+     marker.bindPopup(popupHtml, {
+  autoPan: false,      // Stops the map from jumping when opened
+  closeButton: false,  // Removes the 'x' to save space      // Forces a smaller width (default is usually wider)
+});
     }
 
     return () => {

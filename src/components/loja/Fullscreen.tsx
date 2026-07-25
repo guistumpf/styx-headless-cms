@@ -8,8 +8,8 @@ import {
     DialogTitle,
     DialogTrigger,
 } from "@/components/ui/dialog";
-import { Button } from "@base-ui/react";
-import { EllipsisVertical, Maximize2 } from "lucide-react";
+import { Button } from "../ui/button";
+import { EllipsisVertical, Expand, Maximize2 } from "lucide-react";
 import {
     DropdownMenu,
     DropdownMenuTrigger,
@@ -35,22 +35,11 @@ type Props = {
 export default function DialogFullScreen({ numeroLoja, nome, latitude, longitude, numeroEndereco, referencia, complemento }: Props) {
     return (
         <Dialog>
-            <DropdownMenu>
-                <DropdownMenuTrigger render={<Button />}>
-                    <EllipsisVertical />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent>
-                    <DialogTrigger nativeButton={false} render={<DropdownMenuItem />}>
-                        <Maximize2 /> FullScreen
-                    </DialogTrigger>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuGroup>
-                        <DropdownMenuItem>Editar</DropdownMenuItem>
-                        <DropdownMenuItem>Apagar</DropdownMenuItem>
-                    </DropdownMenuGroup>
-                </DropdownMenuContent>
-            </DropdownMenu>
-
+            <DialogTrigger>
+                <Button variant="outline" size="icon" className="cursor-pointer">
+                    <Expand className="h-4 w-4" />
+                </Button>
+            </DialogTrigger>
             <DialogContent>
                 <DialogHeader>
                     <DialogTitle className="font-bold text-lg">
@@ -58,7 +47,7 @@ export default function DialogFullScreen({ numeroLoja, nome, latitude, longitude
                     </DialogTitle>
                     <DialogDescription>
                         <div className="text-black text-base">
-                            <div>N° {numeroLoja}</div>
+                            <div>ID: {numeroLoja}</div>
                             <div className="mt-1">
                                 <h1>Nome: {nome}</h1>
                             </div>
