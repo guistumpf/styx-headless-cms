@@ -61,16 +61,7 @@ export default function MapaLoja({
         onDragEnd?.({ lat: pos.lat, lng: pos.lng });
       });
     } else {
-      const popupHtml = `
-        <div style="display:flex; flex-direction:column; gap:4px;">
-          <a href="https://www.openstreetmap.org/?mlat=${latNum}&mlon=${lngNum}#map=18/${latNum}/${lngNum}" target="_blank" rel="noopener noreferrer">Abrir no OpenStreetMap</a>
-          <a href="https://www.google.com/maps/search/?api=1&query=${latNum},${lngNum}" target="_blank" rel="noopener noreferrer">Abrir no Google Maps</a>
-        </div>
-      `;
-     marker.bindPopup(popupHtml, {
-  autoPan: false,      // Stops the map from jumping when opened
-  closeButton: false,  // Removes the 'x' to save space      // Forces a smaller width (default is usually wider)
-});
+
     }
 
     return () => {

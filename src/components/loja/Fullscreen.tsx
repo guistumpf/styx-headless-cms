@@ -43,7 +43,7 @@ export default function DialogFullScreen({ numeroLoja, nome, latitude, longitude
             <DialogContent>
                 <DialogHeader>
                     <DialogTitle className="font-bold text-lg">
-                        Informações da loja
+                        Informações da Unidade
                     </DialogTitle>
                     <DialogDescription>
                         <div className="text-black text-base">
