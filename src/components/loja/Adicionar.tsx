@@ -167,7 +167,7 @@ export default function Add() {
                   <div>
                     <h2 className="text-lg font-bold text-black border-b pb-1 mb-3">Localização</h2>
                     <div className="flex flex-col gap-1">
-                      <Label  className="text-sm text-black font-medium">
+                      <Label className="text-sm text-black font-medium">
                         Endereço <span className="text-red-600">*</span>
                       </Label>
                       <BuscaEndereco
@@ -260,7 +260,7 @@ export default function Add() {
                     )}
                   </div>
                   {lat !== null && lng !== null && (
-                    <p className="text-xs text-black mt-1">*Mova o pin para maior precisão*</p>
+                    <p className="text-xs text-black mt-1">*Arraste o pin ou clique no mapa para maior precisão*</p>
                   )}
                 </div>
 
