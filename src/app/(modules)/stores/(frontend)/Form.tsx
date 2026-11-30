@@ -4,10 +4,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import BuscaEndereco from "./Autocomplete";
+import BuscaEndereco from "../../../../components/estyx/AutocompleteMap";
 import { useEffect, useState } from "react";
-import AdicionarInfo from "@/app/actions";
-import MapaLoja from "./Mapa";
+import AdicionarInfo from "@/app/(modules)/stores/(backend)/actions";
+import MapaLoja from "../../../../components/estyx/Map";
 
 export default function Add() {
   const [numeroloja, setnum] = useState<number | null>(null)

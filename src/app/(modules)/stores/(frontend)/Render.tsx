@@ -1,11 +1,10 @@
 import { sql } from "drizzle-orm";
 import { db } from "@/db";
 import { ExternalLink, MapPin } from "lucide-react";
-import Add from "./Adicionar";
-import MapaLoja from "./Mapa";
-import DialogFullScreen from "./Fullscreen";
-import { Card, CardContent } from "../ui/card";
-import ActionsDrop from "./ActionsElipsis";
+import Add from "./Form";
+import MapaLoja from "../../../../components/estyx/Map";
+import { Card, CardContent } from "../../../../components/ui/card";
+import ActionsDrop from "../../../../components/estyx/ActionsElipsis";
 
 export default async function Render() {
   const view = await db.execute(sql`SELECT * FROM "lojas"`)
@@ -45,7 +44,7 @@ export default async function Render() {
 
               <div className="flex-1 min-w-0 flex flex-col">
                 <div className="flex items-start justify-between gap-2">
-                  
+
                   {/* Container do título com o ID logo acima ("Eyebrow" style) */}
                   <div className="flex flex-col flex-1 min-w-0 pt-1">
                     <span className="text-[12px] font-bold text-muted-foreground uppercase tracking-wider">
@@ -56,15 +55,6 @@ export default async function Render() {
 
                   {/* Botões mantendo o shrink-0 para não serem comprimidos */}
                   <div className="flex gap-2 shrink-0">
-                    <DialogFullScreen
-                      latitude={latitude}
-                      longitude={longitude}
-                      nome={nome}
-                      numeroEndereco={numeroEndereco}
-                      numeroLoja={numeroLoja}
-                      complemento={complemento}
-                      referencia={referencia}
-                    />
 
                     <ActionsDrop />
                   </div>
