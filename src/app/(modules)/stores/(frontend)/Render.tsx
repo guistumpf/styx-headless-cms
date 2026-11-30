@@ -1,23 +1,15 @@
 import { sql } from "drizzle-orm";
-import { db } from "@/db";
 import { ExternalLink, MapPin } from "lucide-react";
 import Add from "./Form";
 import MapaLoja from "../../../../components/estyx/Map";
 import { Card, CardContent } from "../../../../components/ui/card";
 import ActionsDrop from "../../../../components/estyx/ActionsElipsis";
+import { rowToStore } from "../(backend)/mapper";
+import { T } from "../(backend)/db";
+import { queryRows } from "@/db/query";
 
 export default async function Render() {
-  const view = await db.execute(sql`SELECT * FROM "lojas"`)
-  const realrender = view as unknown as Array<{
-    id: number
-    numeroLoja: number
-    nome: string
-    latitude: string
-    longitude: string
-    numeroEndereco: number
-    referencia: string
-    complemento: string
-  }>
+  const realrender = await queryRows(sql`SELECT * FROM ${T.lojas}`, rowToStore);
 
   return (
     <>

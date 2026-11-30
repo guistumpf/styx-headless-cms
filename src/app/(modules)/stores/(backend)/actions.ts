@@ -1,20 +1,19 @@
-"use server"
-import { sql } from "drizzle-orm";
-import { db } from "@/db";
+"use server";
 
-export default async function AdicionarInfo(numeroloja: number | null, numeroendereco: number | null , nome: string , referencia: string, lat:string, lng: string, complemento: string){
-const addinfo = await db.execute(sql
-    `INSERT INTO "lojas"
-     (
-     "numeroLoja", 
-     "numeroEndereco", 
-      nome, 
-      referencia, 
-      latitude, 
-      longitude, 
-      complemento
-      ) 
-      VALUES 
-      (${numeroloja}, ${numeroendereco}, ${nome}, ${referencia}, ${lat}, ${lng}, ${complemento})`)
+import { revalidatePath } from "next/cache";
+import { db } from "@/db";
+import { T, sql } from "./db";
+import type { Store } from "./type";
+
+export default async function insertStore(s: Omit<Store, "id">) {
+  await db.execute(sql`
+    INSERT INTO ${T.lojas}
+      ("numeroLoja", "numeroEndereco", nome, referencia, latitude, longitude, complemento)
+    VALUES
+      (${s.numeroLoja}, ${s.numeroEndereco}, ${s.nome}, ${s.referencia}, ${String(s.latitude)}, ${String(s.longitude)}, ${s.complemento})
+  `);
+
+  revalidatePath("/");
 }
+
 
