@@ -4,12 +4,10 @@ import Add from "./Form";
 import MapaLoja from "../../../../components/estyx/Map";
 import { Card, CardContent } from "../../../../components/ui/card";
 import ActionsDrop from "../../../../components/estyx/ActionsElipsis";
-import { rowToStore } from "../(backend)/mapper";
-import { T } from "../(backend)/db";
-import { queryRows } from "@/db/query";
+import { lojasTable } from "../(backend)/db";
 
 export default async function Render() {
-  const realrender = await queryRows(sql`SELECT * FROM ${T.lojas}`, rowToStore);
+  const realrender = await lojasTable.getAll()
 
   return (
     <>
