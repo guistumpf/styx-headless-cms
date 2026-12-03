@@ -1,5 +1,5 @@
 import { Table, type RawRow } from "@/db/query";
-import type { Store } from "./type";
+import type { Store } from "../entity";
 
 function rowToStore(row: RawRow): Store {
   return {
