@@ -1,7 +1,15 @@
-import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
-import * as schema from "./schema";
 
-const client = postgres(process.env.DATABASE_URL!, { prepare: false });
+const globalForDb = globalThis as unknown as {
+  sqlClient?: ReturnType<typeof postgres>;
+};
 
-export const db = drizzle( client,{schema}); 
+export const sql =
+  globalForDb.sqlClient ??
+  postgres(process.env.DATABASE_URL!, {
+    prepare: false, // compatível com Transaction Pooler (Supabase / PgBouncer)
+  });
+
+if (process.env.NODE_ENV !== "production") {
+  globalForDb.sqlClient = sql;
+}

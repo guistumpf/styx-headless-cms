@@ -1,36 +1,61 @@
- // src/db/query.ts
-    import { sql, type SQL } from "drizzle-orm";
-    import { db } from "./index";
+import type { PendingQuery, Row } from "postgres";
+import { sql } from "./index";
 
-    export type RawRow = Record<string, unknown>;
+export type RawRow = Row;
+export type DbRecord = Record<string, string | number | boolean | Date | null>;
 
-    export async function queryRows<T>(
-      query: SQL,
-      mapRow?: (row: RawRow) => T
-    ): Promise<T[]> {
-      const rows = (await db.execute(query)) as unknown as RawRow[];
-      return mapRow ? rows.map(mapRow) : (rows as T[]);
+export async function queryRows<T>(
+  query: PendingQuery<Row[]>,
+  mapRow?: (row: RawRow) => T
+): Promise<T[]> {
+  const rows = await query;
+  return mapRow ? Array.from(rows, mapRow) : (Array.from(rows) as unknown as T[]);
+}
+
+export async function queryOne<T>(
+  query: PendingQuery<Row[]>,
+  mapRow?: (row: RawRow) => T
+): Promise<T | null> {
+  const rows = await queryRows(query, mapRow);
+  return rows[0] ?? null;
+}
+
+export class Table<T> {
+  constructor(
+    public readonly name: string,
+    private mapRow: (row: RawRow) => T
+  ) {}
+
+  async getAll(): Promise<T[]> {
+    return queryRows(sql`SELECT * FROM ${sql(this.name)}`, this.mapRow);
+  }
+
+  async getById(id: number): Promise<T | null> {
+    return queryOne(
+      sql`SELECT * FROM ${sql(this.name)} WHERE id = ${id} LIMIT 1`,
+      this.mapRow
+    );
+  }
+
+  async insert(row: DbRecord): Promise<T> {
+    const created = await queryOne(
+      sql`INSERT INTO ${sql(this.name)} ${sql(row)} RETURNING *`,
+      this.mapRow
+    );
+    if (!created) {
+      throw new Error(`Falha ao inserir registro em ${this.name}`);
     }
+    return created;
+  }
 
-    export class Table<T> {
-      constructor(
-        public readonly name: SQL,
-        private mapRow: (row: RawRow) => T
-      ) {}
+  async update(id: number, row: DbRecord): Promise<T | null> {
+    return queryOne(
+      sql`UPDATE ${sql(this.name)} SET ${sql(row)} WHERE id = ${id} RETURNING *`,
+      this.mapRow
+    );
+  }
 
-      async getAll(): Promise<T[]> {
-        return queryRows(sql`SELECT * FROM ${this.name}`, this.mapRow);
-      }
-
-      async getById(id: number): Promise<T | null> {
-        const rows = await queryRows(
-          sql`SELECT * FROM ${this.name} WHERE id = ${id} LIMIT 1`,
-          this.mapRow
-        );
-        return rows[0] ?? null;
-      }
-
-      async delete(id: number): Promise<void> {
-        await db.execute(sql`DELETE FROM ${this.name} WHERE id = ${id}`);
-      }
-    }
+  async delete(id: number): Promise<void> {
+    await sql`DELETE FROM ${sql(this.name)} WHERE id = ${id}`;
+  }
+}

@@ -1,4 +1,3 @@
-import { sql } from "drizzle-orm";
 import { ExternalLink, MapPin } from "lucide-react";
 import Add from "./Form";
 import MapaLoja from "../../../../components/estyx/Map";
