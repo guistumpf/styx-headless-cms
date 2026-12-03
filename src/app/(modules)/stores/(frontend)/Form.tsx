@@ -13,33 +13,51 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import BuscaEndereco from "@/components/estyx/AutocompleteMap";
 import MapaLoja from "@/components/estyx/Map";
-import insertStore from "../(backend)/actions";
-import { EMPTY } from "../entity";
+import { saveStore } from "../(backend)/actions";
+import { EMPTY, type Store } from "../entity";
 import { useEntityForm } from "@/hooks/useEntityForm";
 import { bloquearNaoNumerico } from "@/helpers";
 
-export default function Add() {
+type StoreFormProps = {
+  store?: Store;
+};
+
+export default function Add({ store }: StoreFormProps) {
+  const isEditing = Boolean(store);
+  const initialValues = store
+    ? {
+        numeroLoja: store.numeroLoja,
+        nome: store.nome,
+        numeroEndereco: store.numeroEndereco,
+        complemento: store.complemento,
+        referencia: store.referencia,
+        latitude: Number.isFinite(store.latitude) ? store.latitude : null,
+        longitude: Number.isFinite(store.longitude) ? store.longitude : null,
+      }
+    : EMPTY;
+
   const {
     values,
     setField,
     patchValues,
     open,
+    isControlled,
     handleOpenChange,
     saving,
     save,
   } = useEntityForm({
-    initialValues: EMPTY,
-    onSubmit: insertStore,
-    successMessage: "Unidade Adicionada!",
+    initialValues,
+    onSubmit: (vals) => saveStore(vals, store?.id),
+    successMessage: isEditing ? "Unidade Atualizada!" : "Unidade Adicionada!",
   });
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger>Open</DialogTrigger>
+      {!isControlled && <DialogTrigger>Open</DialogTrigger>}
       <DialogContent className="sm:max-w-md lg:max-w-3xl max-h-[90vh] overflow-y-auto lg:overflow-visible">
         <DialogHeader>
           <DialogTitle className="font-semibold text-gray-800 text-xl">
-            Adicione uma nova unidade
+            {isEditing ? "Editar unidade" : "Adicione uma nova unidade"}
           </DialogTitle>
         </DialogHeader>
 
@@ -188,7 +206,11 @@ export default function Add() {
             </div>
 
             <Button className="w-full" onClick={save} disabled={saving}>
-              {saving ? "Adicionando..." : "Adicionar Unidade"}
+              {saving
+                ? "Salvando..."
+                : isEditing
+                  ? "Salvar Alterações"
+                  : "Adicionar Unidade"}
             </Button>
           </div>
 

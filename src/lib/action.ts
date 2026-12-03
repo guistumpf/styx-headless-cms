@@ -15,8 +15,14 @@ export async function runValidated<T>(
     };
   }
 
+  return runAction(() => handler(parsed.data));
+}
+
+export async function runAction(
+  handler: () => Promise<void>
+): Promise<ActionResult> {
   try {
-    await handler(parsed.data);
+    await handler();
     return { ok: true };
   } catch (err: unknown) {
     console.error("Action error:", err);

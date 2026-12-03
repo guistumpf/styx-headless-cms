@@ -1,7 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { createContext, useContext, useState } from "react";
 import type { ActionResult } from "@/lib/action";
+
+type DialogControl = {
+  open: boolean;
+  setOpen: (open: boolean) => void;
+};
+
+export const EntityDialogContext = createContext<DialogControl | null>(null);
 
 type OpenChangeDetails = {
   reason: string;
@@ -21,22 +28,28 @@ export function useEntityForm<TForm extends Record<string, unknown>>({
   successMessage = "Salvo com sucesso!",
   errorMessage = "Erro inesperado de conexão. Tente novamente.",
 }: UseEntityFormOptions<TForm>) {
-  const [values, setValues] = useState<TForm>(initialValues);
-  const [open, setOpen] = useState(false);
+  const externalDialog = useContext(EntityDialogContext);
+  const [internalOpen, setInternalOpen] = useState(false);
+  const [edits, setEdits] = useState<Partial<TForm>>({});
   const [saving, setSaving] = useState(false);
 
+  const isControlled = externalDialog !== null;
+  const open = externalDialog ? externalDialog.open : internalOpen;
+  const setOpen = externalDialog ? externalDialog.setOpen : setInternalOpen;
+
+  const values = { ...initialValues, ...edits } as TForm;
   const isDirty = JSON.stringify(values) !== JSON.stringify(initialValues);
 
   function setField<K extends keyof TForm>(field: K, value: TForm[K]) {
-    setValues((prev) => ({ ...prev, [field]: value }));
+    setEdits((prev) => ({ ...prev, [field]: value }));
   }
 
   function patchValues(partial: Partial<TForm>) {
-    setValues((prev) => ({ ...prev, ...partial }));
+    setEdits((prev) => ({ ...prev, ...partial }));
   }
 
   function reset() {
-    setValues(initialValues);
+    setEdits({});
   }
 
   function handleOpenChange(newOpen: boolean, eventDetails: OpenChangeDetails) {
@@ -90,6 +103,7 @@ export function useEntityForm<TForm extends Record<string, unknown>>({
     patchValues,
     open,
     setOpen,
+    isControlled,
     handleOpenChange,
     saving,
     isDirty,
@@ -97,5 +111,3 @@ export function useEntityForm<TForm extends Record<string, unknown>>({
     reset,
   };
 }
-
-
