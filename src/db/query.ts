@@ -27,7 +27,7 @@ export class Table<T> {
   ) {}
 
   async getAll(): Promise<T[]> {
-    return queryRows(sql`SELECT * FROM ${sql(this.name)}`, this.mapRow);
+    return queryRows(sql`SELECT * FROM ${sql(this.name)} ORDER BY id ASC`, this.mapRow);
   }
 
   async getById(id: number): Promise<T | null> {

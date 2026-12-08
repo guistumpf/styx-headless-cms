@@ -1,0 +1,18 @@
+import { notFound } from "next/navigation";
+import { getEntityBySlug } from "@/core/entities";
+import { renderEntityView } from "@/core/registry";
+
+export default async function EntityPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const entity = await getEntityBySlug(slug);
+
+  if (!entity) {
+    notFound();
+  }
+
+  return renderEntityView(entity);
+}

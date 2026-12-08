@@ -1,7 +1,8 @@
+import { getEntityTable, type CmsEntity } from "@/core/entities";
 import { Table, type RawRow } from "@/db/query";
-import type { Store } from "../entity";
+import type { Store } from "./entity";
 
-function rowToStore(row: RawRow): Store {
+export function rowToStore(row: RawRow): Store {
   return {
     id: Number(row.id),
     numeroLoja: Number(row.numeroLoja),
@@ -14,4 +15,10 @@ function rowToStore(row: RawRow): Store {
   };
 }
 
-export const lojasTable = new Table<Store>("public.lojas", rowToStore);
+export function createStoresTable(entity: CmsEntity): Table<Store> {
+  return new Table<Store>(entity.fullTableName, rowToStore);
+}
+
+export async function getStoresTable(): Promise<Table<Store>> {
+  return getEntityTable<Store>("lojas", rowToStore);
+}

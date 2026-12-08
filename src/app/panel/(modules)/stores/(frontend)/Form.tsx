@@ -1,5 +1,6 @@
 "use client";
 
+import { Plus } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -14,7 +15,7 @@ import { Label } from "@/components/ui/label";
 import BuscaEndereco from "@/components/estyx/AutocompleteMap";
 import MapaLoja from "@/components/estyx/Map";
 import { saveStore } from "../(backend)/actions";
-import { EMPTY, type Store } from "../entity";
+import { EMPTY, type Store } from "../(backend)/entity";
 import { useEntityForm } from "@/hooks/useEntityForm";
 import { bloquearNaoNumerico } from "@/helpers";
 
@@ -22,18 +23,18 @@ type StoreFormProps = {
   store?: Store;
 };
 
-export default function Add({ store }: StoreFormProps) {
+export default function StoreForm({ store }: StoreFormProps) {
   const isEditing = Boolean(store);
   const initialValues = store
     ? {
-        numeroLoja: store.numeroLoja,
-        nome: store.nome,
-        numeroEndereco: store.numeroEndereco,
-        complemento: store.complemento,
-        referencia: store.referencia,
-        latitude: Number.isFinite(store.latitude) ? store.latitude : null,
-        longitude: Number.isFinite(store.longitude) ? store.longitude : null,
-      }
+      numeroLoja: store.numeroLoja,
+      nome: store.nome,
+      numeroEndereco: store.numeroEndereco,
+      complemento: store.complemento,
+      referencia: store.referencia,
+      latitude: Number.isFinite(store.latitude) ? store.latitude : null,
+      longitude: Number.isFinite(store.longitude) ? store.longitude : null,
+    }
     : EMPTY;
 
   const {
@@ -53,7 +54,12 @@ export default function Add({ store }: StoreFormProps) {
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      {!isControlled && <DialogTrigger>Open</DialogTrigger>}
+      {!isControlled && (
+        <DialogTrigger render={<Button className="cursor-pointer" />}>
+          <Plus className="h-4 w-4" />
+          Nova Unidade
+        </DialogTrigger>
+      )}
       <DialogContent className="sm:max-w-md lg:max-w-3xl max-h-[90vh] overflow-y-auto lg:overflow-visible">
         <DialogHeader>
           <DialogTitle className="font-semibold text-gray-800 text-xl">
