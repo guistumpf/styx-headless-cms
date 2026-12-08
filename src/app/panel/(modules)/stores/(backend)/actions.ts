@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getEntityByTableName } from "@/core/entities";
+import { getEntityByTableName } from "@/engine/entities";
 import { runAction, runValidated } from "@/lib/action";
 import { storeFormSchema } from "./entity";
 import { createStoresTable } from "./db";
@@ -26,7 +26,7 @@ export async function saveStore(raw: unknown, id?: number) {
       await table.insert(data);
     }
     revalidatePath(path);
-    revalidatePath("/");
+    revalidatePath("/panel");
   });
 }
 
@@ -35,6 +35,6 @@ export async function removeStore(id: number) {
     const { table, path } = await resolveStoresContext();
     await table.delete(id);
     revalidatePath(path);
-    revalidatePath("/");
+    revalidatePath("/panel");
   });
 }

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Database, Layers, LayoutDashboard } from "lucide-react";
-import type { CmsEntity } from "@/core/entities";
+import type { CmsEntity } from "@/engine/entities";
 import {
   Sidebar,
   SidebarContent,
@@ -16,6 +16,7 @@ import {
   SidebarMenuItem,
   SidebarRail,
 } from "@/components/ui/sidebar";
+import { Cube } from "@boxicons/react";
 
 type AppSidebarProps = {
   entities: CmsEntity[];
@@ -25,7 +26,7 @@ export default function AppSidebar({ entities }: AppSidebarProps) {
   const pathname = usePathname();
 
   function isRouteActive(href: string) {
-    if (href === "/") return pathname === "/";
+    if (href === "/panel") return pathname === "/panel";
     return pathname === href || pathname.startsWith(`${href}/`);
   }
 
@@ -34,15 +35,12 @@ export default function AppSidebar({ entities }: AppSidebarProps) {
       <SidebarHeader className="border-b border-sidebar-border">
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="lg" render={<Link href="/" />}>
+            <SidebarMenuButton size="lg" render={<Link href="/panel" />}>
               <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
                 <Layers className="size-4" />
               </div>
               <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-semibold">Styx CMS</span>
-                <span className="truncate text-xs text-muted-foreground">
-                  Headless Admin
-                </span>
+                <span className="truncate font-semibold">Styx</span>
               </div>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -56,9 +54,9 @@ export default function AppSidebar({ entities }: AppSidebarProps) {
             <SidebarMenu>
               <SidebarMenuItem>
                 <SidebarMenuButton
-                  isActive={isRouteActive("/")}
+                  isActive={isRouteActive("/panel")}
                   tooltip="Visão Geral"
-                  render={<Link href="/" />}
+                  render={<Link href="/panel" />}
                 >
                   <LayoutDashboard />
                   <span>Visão Geral</span>
@@ -84,7 +82,7 @@ export default function AppSidebar({ entities }: AppSidebarProps) {
                       tooltip={entity.name}
                       render={<Link href={entity.path} />}
                     >
-                      <Database />
+                      <Cube />
                       <span>{entity.name}</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>

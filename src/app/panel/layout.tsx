@@ -1,12 +1,8 @@
 import AppSidebar from "@/components/estyx/AppSidebar";
-import { Separator } from "@/components/ui/separator";
-import {
-  SidebarInset,
-  SidebarProvider,
-  SidebarTrigger,
-} from "@/components/ui/sidebar";
+import Topbar from "@/components/estyx/Topbar";
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { getEntities } from "@/core/entities";
+import { getEntities } from "@/engine/entities";
 
 export const dynamic = "force-dynamic";
 
@@ -22,14 +18,7 @@ export default async function AdminLayout({
       <SidebarProvider>
         <AppSidebar entities={entities} />
         <SidebarInset>
-          <header className="flex h-14 shrink-0 items-center gap-2 border-b px-4">
-            <SidebarTrigger className="-ml-1 cursor-pointer" />
-            <Separator orientation="vertical" className="mr-2 h-4" />
-            <span className="text-sm font-medium text-muted-foreground">
-              Painel Administrativo
-            </span>
-          </header>
-
+          <Topbar entities={entities} />
           <div className="flex-1 p-4 md:p-6">{children}</div>
         </SidebarInset>
       </SidebarProvider>

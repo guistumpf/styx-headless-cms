@@ -1,5 +1,5 @@
 import { Database } from "lucide-react";
-import { getEntityColumns, type CmsEntity } from "@/core/entities";
+import { getEntityColumns, type CmsEntity } from "@/engine/entities";
 import { Table as DbTable, type RawRow } from "@/db/query";
 import { Badge } from "@/components/ui/badge";
 import {

@@ -1,5 +1,5 @@
 import { ExternalLink, Store as StoreIcon } from "lucide-react";
-import type { CmsEntity } from "@/core/entities";
+import type { CmsEntity } from "@/engine/entities";
 import StoreForm from "./Form";
 import MapaLoja from "@/components/estyx/Map";
 import { Card, CardContent } from "@/components/ui/card";

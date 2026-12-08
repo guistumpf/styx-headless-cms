@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
-import { getEntityBySlug } from "@/core/entities";
-import { renderEntityView } from "@/core/registry";
+import { getEntityBySlug } from "@/engine/entities";
+import { renderEntityView } from "@/engine/registry";
 
 export default async function EntityPage({
   params,

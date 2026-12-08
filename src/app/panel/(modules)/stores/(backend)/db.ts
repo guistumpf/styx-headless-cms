@@ -1,4 +1,4 @@
-import { getEntityTable, type CmsEntity } from "@/core/entities";
+import { getEntityTable, type CmsEntity } from "@/engine/entities";
 import { Table, type RawRow } from "@/db/query";
 import type { Store } from "./entity";
 

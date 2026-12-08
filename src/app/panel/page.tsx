@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { ArrowRight, Database } from "lucide-react";
+import { ArrowRight, Box, Database } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
-import { getEntities, getEntityCount } from "@/core/entities";
+import { getEntities, getEntityCount } from "@/engine/entities";
 
 export default async function DashboardPage() {
   const entities = await getEntities();
@@ -37,7 +37,7 @@ export default async function DashboardPage() {
                   <CardContent className="flex items-center justify-between p-5">
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted">
-                        <Database className="size-5 text-foreground" />
+                        <Box className="size-5 text-foreground" />
                       </div>
                       <div className="min-w-0">
                         <h2 className="font-semibold text-base truncate">
