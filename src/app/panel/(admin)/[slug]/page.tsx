@@ -14,5 +14,5 @@ export default async function EntityPage({
     notFound();
   }
 
-  return renderEntityView(entity);
+  return await renderEntityView(entity);
 }

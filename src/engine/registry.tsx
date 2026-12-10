@@ -1,20 +1,43 @@
-import type { CmsEntity } from "./entities";
-import DynamicEntityView from "../components/estyx/DefaultEntityView";
+import { getEntityColumns, type CmsEntity } from "./entities";
+import { Table as DbTable, type RawRow } from "@/db/query";
+import DefaultEntityView from "@/components/estyx/DefaultEntityView";
 import StoresList from "@/app/panel/(modules)/stores/(frontend)/List";
+import { createStoresTable } from "@/app/panel/(modules)/stores/(backend)/db";
 
-type EntityRenderer = (entity: CmsEntity) => React.ReactNode;
+type EntityRenderer = (
+  entity: CmsEntity
+) => Promise<React.ReactNode> | React.ReactNode;
 
 // Apenas entidades que exigem UI altamente customizada (ex: Mapa Leaflet) ficam aqui.
-// Todas as outras entidades cadastradas em admin.entity usam DynamicEntityView automaticamente.
+// O próprio motor busca os registros no banco e entrega apenas props limpas para o Front.
 const CUSTOM_RENDERERS: Record<string, EntityRenderer> = {
-  lojas: (entity) => <StoresList entity={entity} />,
+  lojas: async (entity) => {
+    const stores = await createStoresTable(entity).getAll();
+    return <StoresList title={entity.name} stores={stores} />;
+  },
 };
 
-export function renderEntityView(entity: CmsEntity): React.ReactNode {
+export async function renderEntityView(
+  entity: CmsEntity
+): Promise<React.ReactNode> {
   const custom =
     CUSTOM_RENDERERS[entity.slug] ?? CUSTOM_RENDERERS[entity.tableName];
   if (custom) {
     return custom(entity);
   }
-  return <DynamicEntityView entity={entity} />;
+
+  const dbTable = new DbTable<RawRow>(entity.fullTableName, (row) => row);
+  const [columns, rows] = await Promise.all([
+    getEntityColumns(entity),
+    dbTable.getAll(),
+  ]);
+
+  return (
+    <DefaultEntityView
+      title={entity.name}
+      tableName={entity.fullTableName}
+      columns={columns}
+      rows={rows}
+    />
+  );
 }
