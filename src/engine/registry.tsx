@@ -3,6 +3,8 @@ import { Table as DbTable, type RawRow } from "@/db/query";
 import DefaultEntityView from "@/components/estyx/DefaultEntityView";
 import StoresList from "@/app/panel/(modules)/stores/(frontend)/List";
 import { createStoresTable } from "@/app/panel/(modules)/stores/(backend)/db";
+import { createExampleTable } from "@/app/panel/(modules)/example/(backend)/db";
+import ExampleList from "@/app/panel/(modules)/example/(frontend)/List";
 
 type EntityRenderer = (
   entity: CmsEntity
@@ -14,6 +16,10 @@ const CUSTOM_RENDERERS: Record<string, EntityRenderer> = {
   lojas: async (entity) => {
     const stores = await createStoresTable(entity).getAll();
     return <StoresList title={entity.name} stores={stores} />;
+  },
+  example: async (entity) => {
+    const examples = await createExampleTable(entity).getAll();
+    return <ExampleList title={entity.name} examples={examples} />;
   },
 };
 
